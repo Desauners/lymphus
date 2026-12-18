@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lymphus</title>
+<style>
+  html { font-size: 14px; }
+  :root {
+    --bg: #0f0507;
+    --panel: #19090d;
+    --panel2: #240e13;
+    --border: #3a171f;
+    --border-soft: #52212c;
+    --text: #f6e9eb;
+    --muted: #b38890;
+    --accent: #d91e36;
+    --accent-soft: #a32b3d;
+    --accent-soft-bg: rgba(217, 30, 54, 0.16);
+    --accent-soft-text: #ffb3be;
+    --accent2: #ff5e5b;
+    --radius: 20px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 1rem;
+    height: 100vh;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  .app { display: grid; grid-template-columns: 240px 1fr 270px; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 22px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 22px 0;
+    text-shadow: 0 0 12px rgba(217, 30, 54, 0.45);
+  }
+  .logo-lim { color: #fff; }
+  .logo-fous { color: var(--accent); }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 600;
+    border: 1px solid transparent;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-size: 0.95rem;
+    transition: background-color 0.05s, color 0.05s, border-color 0.05s, transform 0.05s;
+  }
+  .nav-btn:hover {
+    background: var(--accent-soft-bg);
+    color: var(--accent-soft-text);
+    border-color: rgba(217, 30, 54, 0.35);
+    transform: translateX(4px);
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--accent), #a81c31);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(217, 30, 54, 0.35);
+  }
+  .nav-btn .ico { width: 22px; text-align: center; font-size: 1.15rem; }
+
+  /* Main — узкий центр */
+  .main {
+    overflow-y: auto;
+    padding: 26px 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .view {
+    display: none;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+  .view.active { display: block; }
+  #view-messenger.view { max-width: 580px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; font-weight: 800; text-align: center; }
+
+  .create-post-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: 0.05s;
+  }
+  .create-post-btn:hover {
+    border-color: rgba(217, 30, 54, 0.55);
+    background: var(--accent-soft-bg);
+    color: var(--accent-soft-text);
+  }
+
+  .composer {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .composer textarea {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 10px 12px;
+    min-height: 58px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+  .composer textarea:focus { outline: none; border-color: var(--accent-soft); }
+  .composer-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+    box-shadow: 0 5px 14px rgba(217, 30, 54, 0.3);
+    transition: 0.05s;
+  }
+  .btn:hover { background: var(--accent-soft); }
+  .btn-sec {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    box-shadow: none;
+  }
+  .btn-sec:hover { border-color: rgba(217, 30, 54, 0.45); color: var(--accent-soft-text); }
+
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 11px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .file-label:hover { border-color: rgba(217, 30, 54, 0.45); color: var(--accent-soft-text); }
+  input[type=file] { display: none; }
+
+  .img-preview { display: none; position: relative; margin-top: 10px; width: fit-content; max-width: 100%; }
+  .img-preview.show { display: block; }
+  .img-preview img { max-width: 180px; max-height: 110px; border-radius: 12px; border: 1px solid var(--border); display: block; object-fit: cover; }
+  .img-preview .remove-preview {
+    position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.78); color: #fff;
+    border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 10px;
+  }
+
+  /* Posts */
+  .post {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 0.85rem; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .post-name-row { display: flex; align-items: center; gap: 5px; }
+  .post-name { font-weight: 700; font-size: 0.88rem; }
+  .post-meta { color: var(--muted); font-size: 0.72rem; }
+  .post-text { font-size: 0.88rem; line-height: 1.45; margin-bottom: 10px; white-space: pre-wrap; }
+  .post-img { width: 100%; border-radius: 14px; margin-bottom: 10px; display: block; max-height: 300px; object-fit: cover; }
+
+  /* Reactions */
+  .post-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .action-wrap { position: relative; display: inline-flex; align-items: center; }
+  .action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 10px;
+    user-select: none;
+  }
+  .action-pill:hover {
+    background: var(--accent-soft-bg);
+    border-color: rgba(217, 30, 54, 0.45);
+    color: var(--accent-soft-text);
+  }
+  .action-pill.liked {
+    background: rgba(217, 30, 54, 0.25);
+    border-color: var(--accent);
+    color: #ffb3be;
+  }
+  .del-post-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+  .del-post-btn:hover { color: #ff8a8a; }
+
+  .reaction-tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    min-width: 150px;
+    background: #1c0a0e;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition: opacity 0.05s, transform 0.05s, visibility 0.05s;
+    z-index: 150;
+  }
+  .action-wrap:hover .reaction-tooltip,
+  .comment-react-wrap:hover .reaction-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .reaction-tooltip-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  /* Аватарка пользователя в реакциях/комментариях */
+  .user-avatar-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .user-avatar-link .mini-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #fff;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.18);
+    transition: transform 0.05s, box-shadow 0.05s, border-color 0.05s;
+  }
+  .user-avatar-link .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-avatar-link:hover .mini-avatar {
+    transform: scale(1.25);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(217, 30, 54, 0.75);
+  }
+  .user-avatar-link .full-name-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px) scale(0.96);
+    background: #1c0a0e;
+    color: #fff;
+    border: 1px solid var(--border-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+    transition: opacity 0.05s, transform 0.05s, visibility 0.05s;
+    z-index: 200;
+  }
+  .user-avatar-link:hover .full-name-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  /* Комментарии — как на 2-м скрине */
+  .comments-block {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .comment-item { display: flex; align-items: flex-start; gap: 8px; }
+  .comment-avatar-col { width: 26px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 2px; }
+  .comment-body { flex: 1; min-width: 0; }
+  .comment-text {
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .comment-footer { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .comment-react-wrap { position: relative; display: inline-flex; align-items: center; }
+  .comment-react-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 8px;
+  }
+  .comment-react-btn:hover,
+  .comment-react-btn.liked {
+    background: rgba(217, 30, 54, 0.25);
+    border-color: var(--accent);
+    color: #ffb3be;
+  }
+
+  /* Поле ввода комментария + аватар слева (2-й скрин) */
+  .comment-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .comment-row-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: #fff;
+  }
+  .comment-row-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .comment-composer {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 5px 8px 5px 12px;
+  }
+  .comment-composer:focus-within { border-color: var(--accent-soft); }
+  .comment-clip { color: var(--muted); font-size: 0.95rem; flex-shrink: 0; }
+  .comment-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 5px 4px;
+    font-size: 0.84rem;
+    font-family: inherit;
+    min-width: 40px;
+  }
+  .comment-input:focus { outline: none; }
+  .comment-icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 0.95rem;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .comment-icon-btn:hover { background: rgba(217, 30, 54, 0.22); color: var(--accent-soft-text); }
+  .comment-send-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+  }
+  .comment-send-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Emoji Picker */
+  .emoji-picker {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: 280px;
+    max-width: 90vw;
+    background: #1c0a0e;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .emoji-picker.open { display: flex; }
+  .emoji-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    overscroll-behavior: contain;
+  }
+  .emoji-tabs::-webkit-scrollbar { display: none; }
+  .emoji-tab {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .emoji-tab:hover, .emoji-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding-right: 3px;
+    overscroll-behavior: contain;
+  }
+  .emoji-grid::-webkit-scrollbar { width: 5px; }
+  .emoji-grid::-webkit-scrollbar-thumb { background: var(--accent-soft); border-radius: 5px; }
+  .emoji-item {
+    background: transparent;
+    border: none;
+    font-size: 1rem;
+    padding: 4px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .emoji-item:hover { background: var(--accent-soft-bg); transform: scale(1.15); }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); }
+
+  /* Messenger */
+  .chat-layout { display: grid; grid-template-columns: 170px 1fr; gap: 10px; height: calc(100vh - 130px); min-height: 340px; }
+  .chat-list { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; overflow-y: auto; }
+  .chat-item { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; cursor: pointer; }
+  .chat-item:hover, .chat-item.active { background: var(--accent-soft-bg); }
+  .chat-item .avatar { width: 30px; height: 30px; font-size: 0.75rem; }
+  .chat-item-name { font-size: 0.82rem; font-weight: 700; }
+  .chat-window { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; }
+  .chat-head { padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; }
+  .messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 75%; padding: 7px 11px; border-radius: 12px; font-size: 0.84rem; line-height: 1.4; }
+  .msg.in { background: var(--panel2); align-self: flex-start; }
+  .msg.out { background: var(--accent); color: #fff; align-self: flex-end; }
+  .chat-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+  .chat-input input { flex: 1; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 8px 10px; }
+
+  /* Friends & Communities */
+  .list-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .list-card .info { flex: 1; }
+  .list-card .name { font-weight: 700; font-size: 0.88rem; }
+  .list-card .desc { color: var(--muted); font-size: 0.76rem; }
+
+  /* Music */
+  .player { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .player-track { font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+  .player-controls audio { width: 100%; height: 36px; margin-top: 6px; }
+  .track-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 8px; cursor: pointer; font-size: 0.86rem;
+  }
+  .track-item:hover { border-color: rgba(217, 30, 54, 0.45); background: var(--accent-soft-bg); }
+  .track-item.active { border-color: var(--accent); background: var(--panel2); }
+
+  /* Profile */
+  .profile-header {
+    background: linear-gradient(180deg, #5e0b16 0%, #d91e36 22%, #19090d 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .profile-body { padding: 20px 16px 16px; position: relative; }
+  .profile-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .profile-avatar-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+  .profile-avatar {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: 3px solid rgba(255, 255, 255, 0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 800; color: #fff; overflow: hidden;
+  }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-edit-btn {
+    position: absolute; right: 0; bottom: 0; width: 25px; height: 25px;
+    border-radius: 50%; border: 2px solid var(--panel); background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 3;
+  }
+  .avatar-edit-btn svg { width: 12px; height: 12px; }
+  .profile-main-info { flex: 1; min-width: 140px; }
+  .profile-name-row { display: flex; align-items: center; gap: 6px; }
+  .profile-name { font-size: 1.15rem; font-weight: 800; }
+  .profile-username { color: var(--muted); font-size: 0.82rem; }
+  .profile-bio { color: var(--muted); font-size: 0.86rem; margin: 8px 0 10px; white-space: pre-wrap; }
+  .profile-meta { display: flex; gap: 12px; color: var(--muted); font-size: 0.78rem; flex-wrap: wrap; margin-bottom: 12px; }
+  .profile-stats { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; }
+  .p-stat {
+    background: rgba(36, 14, 19, 0.72);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .p-stat b { color: var(--text); font-size: 0.85rem; }
+
+  /* Красивая SVG-искра в углу вместо ! */
+  .profile-ornament {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.85));
+    animation: ornamentFloat 2.2s infinite ease-in-out;
+  }
+  @keyframes ornamentFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.9; }
+    50% { transform: translateY(-4px) rotate(8deg) scale(1.1); opacity: 1; }
+  }
+
+  /* Verified */
+  .verified-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+  .verified-badge svg {
+    width: 16px;
+    height: 16px;
+    filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.65));
+  }
+  .verified-badge:hover svg { transform: scale(1.18) rotate(6deg); }
+  .verified-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(5px) scale(0.94);
+    background: linear-gradient(135deg, #1d9bf0, #0d6efd);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.05s;
+    z-index: 30;
+  }
+  .verified-badge:hover .verified-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  /* Gear */
+  .profile-settings {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+  }
+  .gear-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+  }
+  .gear-btn svg { width: 20px; height: 20px; }
+  .profile-settings:hover .gear-btn, .profile-settings:focus-within .gear-btn {
+    transform: rotate(90deg) scale(1.1);
+    border-color: var(--accent);
+    background: var(--accent-soft-bg);
+    color: var(--accent-soft-text);
+  }
+  .gear-menu {
+    position: absolute;
+    right: calc(100% + 10px);
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    width: max-content;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(8px);
+    pointer-events: none;
+    transition: 0.05s;
+  }
+  .profile-settings:hover .gear-menu, .profile-settings:focus-within .gear-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .gear-menu-item {
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+  .gear-menu-item:hover { background: rgba(217, 30, 54, 0.28); color: var(--accent-soft-text); }
+
+  .site-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 190px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .site-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex: 0 0 auto;
+  }
+  .site-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .site-switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #5f5659;
+    cursor: pointer;
+    transition: background 0.25s ease;
+  }
+  .site-switch-track::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.45);
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
+  }
+  .site-switch input:checked + .site-switch-track {
+    background: var(--accent);
+  }
+  .site-switch input:checked + .site-switch-track::after {
+    transform: translateX(20px);
+  }
+
+  .closed-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    background: rgba(15,5,7,.96);
+    backdrop-filter: blur(18px);
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  .closed-screen-inner {
+    text-align: center;
+    transform: translateY(12px);
+    transition: transform .35s ease;
+  }
+  .closed-screen-title { font-size: 1.45rem; font-weight: 800; }
+  .closed-screen-text { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+  body.site-closed .app {
+    opacity: 0;
+    transform: scale(.985);
+    pointer-events: none;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  body:not(.site-closed) .app {
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  body.site-closed .closed-screen {
+    opacity: 1;
+    visibility: visible;
+  }
+  body.site-closed .closed-screen-inner { transform: translateY(0); }
+
+  /* Profile tabs */
+  .profile-tabs { display: flex; justify-content: center; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ptab {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .ptab:hover { color: var(--accent-soft-text); background: var(--accent-soft-bg); }
+  .ptab.active { background: linear-gradient(135deg, var(--accent), #a81c31); color: #fff; border-color: var(--accent); }
+
+  .edit-form {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .edit-form.open { display: block; }
+  .form-row { margin-bottom: 10px; }
+  .form-row label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .form-row input, .form-row textarea {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 0.86rem;
+  }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+  /* Rightbar */
+  .rightbar { background: var(--panel); border-left: 1px solid var(--border); padding: 20px 14px; overflow-y: auto; }
+  .profile-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .profile-card .avatar { width: 50px; height: 50px; margin: 0 auto 8px; font-size: 1.2rem; }
+  .profile-card h3 { font-size: 0.88rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+  .profile-card p { color: var(--muted); font-size: 0.74rem; margin-top: 3px; }
+  .right-title { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; font-weight: 700; }
+  .mini-stat { display: flex; justify-content: space-between; padding: 8px 10px; background: var(--panel2); border-radius: 10px; margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 70px 1fr; }
+    .rightbar { display: none; }
+    .nav-btn span.txt { display: none; }
+    .chat-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-lim">Lym</span><span class="logo-fous">phus</span></div>
+    <button class="nav-btn active" data-view="feed"><span class="ico">🏠</span><span class="txt">Лента</span></button>
+    <button class="nav-btn" data-view="profile"><span class="ico">👤</span><span class="txt">Мой профиль</span></button>
+    <button class="nav-btn" data-view="friends"><span class="ico">👥</span><span class="txt">Друзья</span></button>
+    <button class="nav-btn" data-view="messenger"><span class="ico">💬</span><span class="txt">Сообщения</span></button>
+    <button class="nav-btn" data-view="music"><span class="ico">🎵</span><span class="txt">Музыка</span></button>
+    <button class="nav-btn" data-view="communities"><span class="ico">🌐</span><span class="txt">Паблики</span></button>
+  </aside>
+
+  <main class="main">
+    <section class="view active" id="view-feed">
+      <h2>Лента</h2>
+      <div class="composer">
+        <textarea id="postText" placeholder="Что нового? Напиши пост..."></textarea>
+        <div class="img-preview" id="feedImgPreview">
+          <img src="" alt="Предпросмотр">
+          <button class="remove-preview" type="button" id="removeFeedImg">✕</button>
+        </div>
+        <div class="composer-row">
+          <label class="file-label">📷 Фото <input type="file" id="postImage" accept="image/*"></label>
+          <button class="btn" id="addPostBtn" style="margin-left:auto">Опубликовать</button>
+        </div>
+      </div>
+      <div id="feedList"></div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="profile-header" id="profileHeaderCard">
+        <div class="profile-body">
+          <div class="profile-top">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="profileAvatar"></div>
+              <button class="avatar-edit-btn" id="quickAvatarBtn" title="Редактировать аватарку">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+              <input type="file" id="quickAvatarInput" accept="image/*">
+            </div>
+
+            <div class="profile-main-info">
+              <div class="profile-name-row">
+                <div class="profile-name" id="profileName">Имя</div>
+                <span class="verified-badge">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L14.8 4.7L18.7 4.4L19.7 8.2L23.1 10.3L22 14L23.1 17.7L19.7 19.8L18.7 23.6L14.8 23.3L12 26L9.2 23.3L5.3 23.6L4.3 19.8L0.9 17.7L2 14L0.9 10.3L4.3 8.2L5.3 4.4L9.2 4.7L12 2Z" fill="#22c55e" transform="scale(0.88) translate(1.6, 0)"/>
+                    <path d="M8.5 12.2L10.8 14.5L15.6 9.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="verified-tooltip">Подтвержденная страница</span>
+                </span>
+              </div>
+              <div class="profile-username" id="profileUsername">@me</div>
+            </div>
+          </div>
+          <div class="profile-bio" id="profileBio"></div>
+          <div class="profile-meta" id="profileMeta"></div>
+          <div class="profile-stats">
+            <div class="p-stat">📝 Посты: <b id="pStatPosts">0</b></div>
+            <div class="p-stat">🖼️ Фото: <b id="pStatPhotos">0</b></div>
+            <div class="p-stat">🎵 Музыка: <b id="pStatTracks">0</b></div>
+            <div class="p-stat">👥 Друзья: <b id="pStatFriends">0</b></div>
+            <div class="p-stat">🌐 Паблики: <b id="pStatComms">0</b></div>
+          </div>
+
+          <!-- SVG-искра вместо ! -->
+          <svg class="profile-ornament" viewBox="0 0 24 24" fill="none">
+            <path d="M12 1.5L14.7 9.3L22.5 12L14.7 14.7L12 22.5L9.3 14.7L1.5 12L9.3 9.3L12 1.5Z" fill="url(#gradOrn)"/>
+            <defs>
+              <linearGradient id="gradOrn" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffd36b"/>
+                <stop offset="50%" stop-color="#ff5e5b"/>
+                <stop offset="100%" stop-color="#d91e36"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="profile-tabs">
+        <div class="ptab active" data-ptab="posts">Мои посты</div>
+        <div class="ptab" data-ptab="photos">Мои фото</div>
+        <div class="ptab" data-ptab="music">Моя музыка</div>
+        <div class="ptab" data-ptab="about">О себе</div>
+      </div>
+
+      <button class="create-post-btn" id="openProfilePostBtn">
+        <span class="plus">＋</span> Создать пост
+      </button>
+
+      <div class="composer" id="profileComposer" style="display:none;">
+        <textarea id="profilePostText" placeholder="Что нового? Напиши пост..."></textarea>
+        <div class="img-preview" id="profileImgPreview">
+          <img src="" alt="Предпросмотр">
+          <button class="remove-preview" type="button" id="removeProfileImg">✕</button>
+        </div>
+        <div class="composer-row">
+          <label class="file-label">📷 Фото <input type="file" id="profilePostImage" accept="image/*"></label>
+          <button class="btn btn-sec" id="cancelProfilePostBtn" style="margin-left:auto;">Отмена</button>
+          <button class="btn" id="publishProfilePostBtn">Опубликовать</button>
+        </div>
+      </div>
+
+      <div class="edit-form" id="editForm">
+        <div class="form-row">
+          <label>Имя и Фамилия</label>
+          <input id="editName" maxlength="40" placeholder="Имя Фамилия">
+        </div>
+        <div class="form-row">
+          <label>Ник (@username)</label>
+          <input id="editUsername" maxlength="24" placeholder="username">
+        </div>
+        <div class="form-row">
+          <label>Статус / О себе</label>
+          <textarea id="editBio" maxlength="300" placeholder="Пара слов о себе"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Город</label>
+          <input id="editCity" maxlength="40" placeholder="Город">
+        </div>
+        <div class="form-row">
+          <label>Аватарка</label>
+          <label class="file-label">📷 Загрузить аватар <input type="file" id="editAvatarInput" accept="image/*"></label>
+          <div class="img-preview" id="editAvatarPreview">
+            <img src="" alt="Предпросмотр аватара">
+            <button class="remove-preview" type="button" id="removeAvatarPreview">✕</button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-sec" id="cancelEditBtn">Отмена</button>
+          <button class="btn" id="saveProfileBtn">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="edit-form" id="editBgForm">
+        <div class="form-row">
+          <label>Картинка заднего фона</label>
+          <label class="file-label">🖼️ Загрузить задний фон <input type="file" id="editBgInput" accept="image/*"></label>
+          <div class="img-preview" id="editBgPreview">
+            <img src="" alt="Предпросмотр фона">
+            <button class="remove-preview" type="button" id="removeBgPreview">✕</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Или цвет заднего фона</label>
+          <input type="color" id="editBgColor" value="#0f0507" style="height:40px;padding:4px;cursor:pointer;">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-sec" id="resetBgBtn">Сбросить</button>
+          <button class="btn btn-sec" id="cancelBgBtn">Отмена</button>
+          <button class="btn" id="saveBgBtn">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="edit-form" id="editHeaderForm">
+        <div class="form-row">
+          <label>Картинка шапки</label>
+          <label class="file-label">🖼️ Загрузить шапку <input type="file" id="editHeaderInput" accept="image/*"></label>
+          <div class="img-preview" id="editHeaderPreview">
+            <img src="" alt="Предпросмотр шапки">
+            <button class="remove-preview" type="button" id="removeHeaderPreview">✕</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Или цвет шапки</label>
+          <input type="color" id="editHeaderColor" value="#d91e36" style="height:40px;padding:4px;cursor:pointer;">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-sec" id="resetHeaderBtn">Сбросить</button>
+          <button class="btn btn-sec" id="cancelHeaderBtn">Отмена</button>
+          <button class="btn" id="saveHeaderBtn">Сохранить</button>
+        </div>
+      </div>
+
+      <div id="profileTabContent"></div>
+    </section>
+
+    <section class="view" id="view-friends">
+      <h2>Друзья</h2>
+      <div id="friendsList"></div>
+    </section>
+
+    <section class="view" id="view-messenger">
+      <h2>Сообщения</h2>
+      <div class="chat-layout">
+        <div class="chat-list" id="chatList"></div>
+        <div class="chat-window">
+          <div class="chat-head" id="chatHead">Выбери чат</div>
+          <div class="messages" id="messages"></div>
+          <div class="chat-input">
+            <input id="msgInput" placeholder="Сообщение..." disabled>
+            <button class="btn" id="sendMsgBtn" disabled>➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-music">
+      <h2>Музыка</h2>
+      <div class="player">
+        <div class="player-track" id="nowPlaying">Выбери трек</div>
+        <div class="player-controls"><audio id="audioPlayer" controls></audio></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="customTrackUrl" placeholder="Ссылка на mp3" style="flex:1;min-width:140px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:8px 10px;font-size:.8rem;">
+          <input id="customTrackName" placeholder="Название трека" style="width:130px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:8px 10px;font-size:.8rem;">
+          <button class="btn btn-sec" id="addTrackBtn">Добавить</button>
+        </div>
+      </div>
+      <div id="trackList"></div>
+    </section>
+
+    <section class="view" id="view-communities">
+      <h2>Паблики</h2>
+      <div class="composer">
+        <input id="commName" placeholder="Название паблика" style="width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 11px;margin-bottom:8px;">
+        <input id="commDesc" placeholder="Описание" style="width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 11px;">
+        <div class="composer-row"><button class="btn" id="addCommBtn">Создать паблик</button></div>
+      </div>
+      <div id="commList"></div>
+    </section>
+  </main>
+
+  <div class="closed-screen" aria-hidden="true">
+    <div class="closed-screen-inner">
+      <div class="closed-screen-title">Lymphus закрыт</div>
+      <div class="closed-screen-text">Откройте переключатель в меню настроек</div>
+    </div>
+  </div>
+
+  <div class="profile-settings">
+    <div class="gear-menu">
+      <div class="site-switch-row">
+        <span>Сайт открыт</span>
+        <label class="site-switch" title="Открыть или закрыть сайт">
+          <input type="checkbox" id="siteOpenSwitch" checked>
+          <span class="site-switch-track"></span>
+        </label>
+      </div>
+      <button class="gear-menu-item" id="editProfileMenuBtn">✏️ Редактировать профиль</button>
+      <button class="gear-menu-item" id="editBgMenuBtn">🎨 Редактировать задний фон</button>
+      <button class="gear-menu-item" id="editHeaderMenuBtn">🖼️ Редактировать шапку</button>
+      <button class="gear-menu-item" id="exportBackupMenuBtn">💾 Сохранить резервную копию</button>
+      <button class="gear-menu-item" id="importBackupMenuBtn">📂 Загрузить из файла</button>
+    </div>
+    <button class="gear-btn" title="Настройки профиля">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <input type="file" id="importBackupInput" accept=".json,application/json">
+
+  <aside class="rightbar">
+    <div class="profile-card" id="rightProfileCard">
+      <div class="avatar" id="rightAvatar">Я</div>
+      <h3>
+        <span id="rightName">Твой профиль</span>
+        <span class="verified-badge">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 4.7L18.7 4.4L19.7 8.2L23.1 10.3L22 14L23.1 17.7L19.7 19.8L18.7 23.6L14.8 23.3L12 26L9.2 23.3L5.3 23.6L4.3 19.8L0.9 17.7L2 14L0.9 10.3L4.3 8.2L5.3 4.4L9.2 4.7L12 2Z" fill="#22c55e" transform="scale(0.88) translate(1.6, 0)"/>
+            <path d="M8.5 12.2L10.8 14.5L15.6 9.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="verified-tooltip">Подтвержденная страница</span>
+        </span>
+      </h3>
+      <p id="rightUsername">@me · онлайн</p>
+    </div>
+    <div class="right-title">Статистика</div>
+    <div class="mini-stat"><span>Постов</span><b id="statPosts">0</b></div>
+    <div class="mini-stat"><span>Фото</span><b id="statPhotos">0</b></div>
+    <div class="mini-stat"><span>Друзей</span><b id="statFriends">0</b></div>
+    <div class="mini-stat"><span>Пабликов</span><b id="statComms">0</b></div>
+    <div class="right-title">Резервная копия</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sec" id="exportBackupBtn" style="flex:1; padding:7px 9px; font-size:.76rem;">💾 Сохранить</button>
+      <button class="btn btn-sec" id="importBackupBtn" style="flex:1; padding:7px 9px; font-size:.76rem;">📂 Загрузить</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const VERIFIED_BADGE_HTML = `
+    <span class="verified-badge">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14.8 4.7L18.7 4.4L19.7 8.2L23.1 10.3L22 14L23.1 17.7L19.7 19.8L18.7 23.6L14.8 23.3L12 26L9.2 23.3L5.3 23.6L4.3 19.8L0.9 17.7L2 14L0.9 10.3L4.3 8.2L5.3 4.4L9.2 4.7L12 2Z" fill="#22c55e" transform="scale(0.88) translate(1.6, 0)"/>
+        <path d="M8.5 12.2L10.8 14.5L15.6 9.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="verified-tooltip">Подтвержденная страница</span>
+    </span>
+  `;
+
+  const EMOJI_CATEGORIES = {
+    emotions: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕'],
+    gestures: ['👋','🤚','🖐️','✋','🖖','👌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','💪','👀','👁️','👅','👄','💋'],
+    animals: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🐢','🐍','🦎','🦖','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊','🐅','🐆','🦓','🐘','🐪','🦒','🐕','🐈','🐓','🦃','🕊️','🐇','🦔'],
+    food: ['🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🥪','🌮','🌯','🥙','🧆','🥘','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯'],
+    symbols: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','✨','⭐','🌟','💫','⚡','🔥','💥','💢','💤','💨','💦','💬','💭','🎉','🎊','🎈','🎁','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🏸','🥊','🎯','🎮','🕹️','🎲','🎰','🎸','🎹','🥁','🎤','🎧']
+  };
+
+  const defaultState = {
+    activeView: 'feed',
+    activeProfileTab: 'posts',
+    profile: {
+      name: 'Lymphus Пользователь',
+      username: 'Lymphus',
+      bio: 'ssozdaI',
+      city: 'Москва',
+      status: 'онлайн',
+      avatar: null,
+      bgImage: null, bgColor: null,
+      headerImage: null, headerColor: null
+    },
+    posts: [
+      {
+        id: 1,
+        isMine: true,
+        name: 'Lymphus',
+        initials: 'FP',
+        time: 'только что',
+        text: 'Добро пожаловать в Lymphus! Здесь нет рекламы.',
+        img: null,
+        reactions: { fire: 1, megaphone: 0 },
+        liked: true,
+        comments: [
+          { id: 101, isMine: true, authorName: 'Lymphus', text: 'Отличный пост 🔥', reactions: { fire: 1 }, liked: true }
+        ]
+      }
+    ],
+    photos: [],
+    tracks: [
+      { name: 'Demo Track 1', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+      { name: 'Demo Track 2', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+      { name: 'Demo Track 3', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+    ],
+    chats: [
+      { id: 'c1', name: 'Дима', initials: 'Д', messages: [{ me: false, text: 'Привет!' }] }
+    ],
+    friends: [
+      { id: 'f1', name: 'Иван Петров', added: true },
+      { id: 'f2', name: 'Мария', added: false }
+    ],
+    communities: [
+      { id: 'g1', name: 'Majestic RP', desc: 'Всё про игру', joined: true }
+    ]
+  };
+
+  function normalizeState(raw) {
+    const def = JSON.parse(JSON.stringify(defaultState));
+    const s = (raw && typeof raw === 'object') ? raw : {};
+    const profile = Object.assign({}, def.profile, (s.profile && typeof s.profile === 'object') ? s.profile : {});
+    const posts = Array.isArray(s.posts) ? s.posts.map(p => {
+      const reactions = Object.assign({ fire: 0, megaphone: 0 }, p.reactions || {});
+      if (typeof p.likes === 'number' && !p.reactions) reactions.fire = p.likes;
+      const comments = Array.isArray(p.comments) ? p.comments.map(c => {
+        const cReactions = Object.assign({ fire: 0 }, c.reactions || {});
+        return {
+          id: c.id || Date.now(),
+          isMine: true,
+          authorName: profile.name || c.authorName || 'Пользователь',
+          text: c.text || '',
+          reactions: cReactions,
+          liked: !!c.liked
+        };
+      }) : [];
+      return Object.assign({}, p, { reactions, comments });
+    }) : def.posts;
+
+    return {
+      activeView: s.activeView || localStorage.getItem('vibenet_active_view') || 'feed',
+      activeProfileTab: s.activeProfileTab || localStorage.getItem('vibenet_profile_tab') || 'posts',
+      profile,
+      posts,
+      photos: Array.isArray(s.photos) ? s.photos : [],
+      tracks: Array.isArray(s.tracks) ? s.tracks : def.tracks,
+      chats: Array.isArray(s.chats) ? s.chats : def.chats,
+      friends: Array.isArray(s.friends) ? s.friends : def.friends,
+      communities: Array.isArray(s.communities) ? s.communities : def.communities
+    };
+  }
+
+  let state = normalizeState(JSON.parse(localStorage.getItem('vibenet') || 'null'));
+  state.photos = state.photos.filter(p => !p.isMine);
+
+  const save = () => {
+    try {
+      localStorage.setItem('vibenet', JSON.stringify(state));
+      localStorage.setItem('vibenet_active_view', state.activeView || 'feed');
+      localStorage.setItem('vibenet_profile_tab', state.activeProfileTab || 'posts');
+    } catch (e) {
+      alert('Память браузера заполнена!');
+    }
+  };
+
+  const siteOpenSwitch = document.getElementById('siteOpenSwitch');
+  const setSiteOpen = (isOpen) => {
+    document.body.classList.toggle('site-closed', !isOpen);
+    siteOpenSwitch.checked = isOpen;
+    const closedScreen = document.querySelector('.closed-screen');
+    if (closedScreen) closedScreen.setAttribute('aria-hidden', String(isOpen));
+  };
+
+  setSiteOpen(localStorage.getItem('lymphus_site_open') !== 'false');
+  siteOpenSwitch.addEventListener('change', () => {
+    setSiteOpen(siteOpenSwitch.checked);
+    localStorage.setItem('lymphus_site_open', String(siteOpenSwitch.checked));
+  });
+
+  let activeChatId = null;
+  let currentImgData = null;
+  let profileImgData = null;
+  let currentAvatarData = null;
+  let currentBgData = null;
+  let currentHeaderData = null;
+  let activeProfileTab = state.activeProfileTab || 'posts';
+  let commentDraft = {};
+
+  function compressImage(file, maxW, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let dataUrl = canvas.toDataURL('image/webp', quality);
+        if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', quality);
+        cb(dataUrl);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setActiveView(viewName, skipSave = false) {
+    const valid = ['feed', 'profile', 'friends', 'messenger', 'music', 'communities'];
+    if (!valid.includes(viewName)) viewName = 'feed';
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    state.activeView = viewName;
+    if (!skipSave) save();
+    if (viewName === 'feed') renderFeed();
+    if (viewName === 'messenger') { renderChats(); renderMessages(); }
+    if (viewName === 'profile') renderProfile();
+  }
+
+  function goToProfileView() {
+    setActiveView('profile');
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => setActiveView(btn.dataset.view);
+  });
+  document.getElementById('rightProfileCard').onclick = goToProfileView;
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function getInitials(name) {
+    const parts = String(name || 'Я').trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return String(name || 'Я').slice(0, 2).toUpperCase();
+  }
+  function showImgPreview(containerId, dataUrl) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const img = container.querySelector('img');
+    if (dataUrl) { img.src = dataUrl; container.classList.add('show'); }
+    else { img.src = ''; container.classList.remove('show'); }
+  }
+
+  function renderUserAvatarLink() {
+    const fullName = state.profile.name || 'Пользователь';
+    const avatarHtml = state.profile.avatar
+      ? `<img src="${state.profile.avatar}" alt="">`
+      : escapeHtml(getInitials(fullName));
+    return `
+      <span class="user-avatar-link" data-open-profile="1">
+        <span class="mini-avatar">${avatarHtml}</span>
+        <span class="full-name-tip">${escapeHtml(fullName)}</span>
+      </span>
+    `;
+  }
+
+  function insertEmojiIntoInput(inputEl, emoji) {
+    if (!inputEl) return;
+    const start = inputEl.selectionStart ?? inputEl.value.length;
+    const end = inputEl.selectionEnd ?? inputEl.value.length;
+    const val = inputEl.value;
+    inputEl.value = val.slice(0, start) + emoji + val.slice(end);
+    const pos = start + emoji.length;
+    inputEl.setSelectionRange(pos, pos);
+    inputEl.focus({ preventScroll: true });
+    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function closeAllEmojiPickers() {
+    document.querySelectorAll('.emoji-picker').forEach(p => p.remove());
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.emoji-picker') && !e.target.closest('[data-emoji-trigger]')) {
+      closeAllEmojiPickers();
+    }
+  });
+
+  function toggleEmojiPicker(triggerEl, inputEl) {
+    const parent = triggerEl.parentElement;
+    const existing = parent.querySelector('.emoji-picker');
+    if (existing) { existing.remove(); return; }
+    closeAllEmojiPickers();
+
+    const picker = document.createElement('div');
+    picker.className = 'emoji-picker open';
+    picker.innerHTML = `
+      <div class="emoji-tabs">
+        <button class="emoji-tab active" data-ecat="emotions">😀 Эмоции</button>
+        <button class="emoji-tab" data-ecat="gestures">✌️ Жесты</button>
+        <button class="emoji-tab" data-ecat="animals">🐶 Животные</button>
+        <button class="emoji-tab" data-ecat="food">🍔 Еда</button>
+        <button class="emoji-tab" data-ecat="symbols">❤️ Символы</button>
+      </div>
+      <div class="emoji-grid"></div>
+    `;
+    const grid = picker.querySelector('.emoji-grid');
+    const tabs = picker.querySelectorAll('.emoji-tab');
+
+    function fill(cat) {
+      grid.innerHTML = (EMOJI_CATEGORIES[cat] || []).map(em =>
+        `<button class="emoji-item" type="button">${em}</button>`
+      ).join('');
+      grid.querySelectorAll('.emoji-item').forEach(btn => {
+        btn.onmousedown = ev => ev.preventDefault();
+        btn.onclick = ev => {
+          ev.stopPropagation();
+          insertEmojiIntoInput(inputEl, btn.textContent);
+        };
+      });
+      grid.scrollTop = 0;
+    }
+
+    tabs.forEach(t => {
+      t.onmousedown = ev => ev.preventDefault();
+      t.onclick = ev => {
+        ev.stopPropagation();
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        fill(t.dataset.ecat);
+      };
+    });
+    fill('emotions');
+
+    const tabsBar = picker.querySelector('.emoji-tabs');
+    tabsBar.addEventListener('wheel', e => {
+      e.preventDefault();
+      tabsBar.scrollLeft += e.deltaY;
+    }, { passive: false });
+
+    grid.addEventListener('wheel', e => {
+      e.preventDefault();
+      grid.scrollTop += e.deltaY;
+    }, { passive: false });
+
+    parent.style.position = 'relative';
+    parent.appendChild(picker);
+  }
+
+  function getCommentAvatarHtml() {
+    const p = state.profile;
+    const avatarHtml = p.avatar
+      ? `<img src="${p.avatar}" alt="">`
+      : escapeHtml(getInitials(p.name));
+    return avatarHtml;
+  }
+
+  function buildPostHtml(p) {
+    const name = p.isMine ? state.profile.name : p.name;
+    const avatar = p.isMine ? state.profile.avatar : null;
+    const initials = p.isMine ? getInitials(state.profile.name) : p.initials;
+    const fireCount = (p.reactions && p.reactions.fire) || 0;
+    const megaCount = (p.reactions && p.reactions.megaphone) || 0;
+    const comments = Array.isArray(p.comments) ? p.comments : [];
+    const draft = commentDraft[p.id] || '';
+    const reactorAvatar = renderUserAvatarLink();
+
+    return `
+      <div class="post" data-post-id="${p.id}">
+        <div class="post-head">
+          <div class="avatar">${avatar ? `<img src="${avatar}">` : escapeHtml(initials)}</div>
+          <div>
+            <div class="post-name-row">
+              <div class="post-name">${escapeHtml(name)}</div>
+              ${p.isMine ? VERIFIED_BADGE_HTML : ''}
+            </div>
+            <div class="post-meta">${escapeHtml(p.time)}</div>
+          </div>
+        </div>
+        ${p.text ? `<div class="post-text">${escapeHtml(p.text)}</div>` : ''}
+        ${p.img ? `<img class="post-img" src="${p.img}">` : ''}
+
+        <div class="post-actions">
+          <div class="action-wrap">
+            <div class="action-pill ${p.liked ? 'liked' : ''}" data-react-fire="${p.id}">
+              <span>🔥</span>
+              <span class="count">${fireCount}</span>
+            </div>
+            <div class="reaction-tooltip">
+              <div class="reaction-tooltip-title">Реакцию поставили</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${fireCount > 0 ? reactorAvatar : '<span style="color:var(--muted);font-size:.75rem;">Пока никто</span>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="action-wrap">
+            <div class="action-pill" data-react-mega="${p.id}">
+              <span>📢</span>
+              <span class="count">${megaCount}</span>
+            </div>
+          </div>
+
+          ${p.isMine ? `<button class="del-post-btn" data-delpost="${p.id}">Удалить</button>` : ''}
+        </div>
+
+        <div class="comments-block">
+          ${comments.map(c => {
+            const cFire = (c.reactions && c.reactions.fire) || 0;
+            return `
+            <div class="comment-item" data-comment-id="${c.id}">
+              <div class="comment-avatar-col">
+                ${renderUserAvatarLink()}
+              </div>
+              <div class="comment-body">
+                <div class="comment-text">${escapeHtml(c.text)}</div>
+                <div class="comment-footer">
+                  <div class="comment-react-wrap">
+                    <button class="comment-react-btn ${c.liked ? 'liked' : ''}" data-comment-react="${p.id}:${c.id}">
+                      🔥 <span>${cFire}</span>
+                    </button>
+                    ${cFire > 0 ? `
+                    <div class="reaction-tooltip">
+                      <div class="reaction-tooltip-title">Реакцию поставили</div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        ${reactorAvatar}
+                      </div>
+                    </div>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+            `;
+          }).join('')}
+
+          <div class="comment-row">
+            <div class="comment-row-avatar">${getCommentAvatarHtml()}</div>
+            <div class="comment-composer">
+              <span class="comment-clip">📎</span>
+              <input class="comment-input" id="comment-input-${p.id}" data-comment-input="${p.id}" placeholder="Написать комментарий..." value="${escapeHtml(draft)}">
+              <button class="comment-icon-btn" data-emoji-trigger="comment-${p.id}" data-target-input="comment-input-${p.id}" title="Эмодзи">😊</button>
+              <button class="comment-send-btn" data-send-comment="${p.id}" title="Отправить">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshPostsViews() {
+    updateStats();
+    renderProfile();
+    const feedView = document.getElementById('view-feed');
+    if (feedView && feedView.classList.contains('active')) renderFeed();
+  }
+
+  function bindPostEvents(container) {
+    container.querySelectorAll('[data-open-profile]').forEach(el => {
+      el.onclick = e => { e.stopPropagation(); goToProfileView(); };
+    });
+
+    container.querySelectorAll('[data-react-fire]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const post = state.posts.find(x => x.id === Number(btn.dataset.reactFire));
+        if (!post) return;
+        post.reactions = post.reactions || { fire: 0, megaphone: 0 };
+        post.liked = !post.liked;
+        post.reactions.fire = Math.max(0, (post.reactions.fire || 0) + (post.liked ? 1 : -1));
+        save(); refreshPostsViews();
+      };
+    });
+
+    container.querySelectorAll('[data-react-mega]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const post = state.posts.find(x => x.id === Number(btn.dataset.reactMega));
+        if (!post) return;
+        post.reactions = post.reactions || { fire: 0, megaphone: 0 };
+        post.reactions.megaphone = (post.reactions.megaphone || 0) + 1;
+        save(); refreshPostsViews();
+      };
+    });
+
+    container.querySelectorAll('[data-comment-react]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const [postId, commentId] = btn.dataset.commentReact.split(':').map(Number);
+        const post = state.posts.find(x => x.id === postId);
+        if (!post) return;
+        const comment = (post.comments || []).find(c => c.id === commentId);
+        if (!comment) return;
+        comment.reactions = comment.reactions || { fire: 0 };
+        comment.liked = !comment.liked;
+        comment.reactions.fire = Math.max(0, (comment.reactions.fire || 0) + (comment.liked ? 1 : -1));
+        save(); refreshPostsViews();
+      };
+    });
+
+    container.querySelectorAll('[data-delpost]').forEach(b => {
+      b.onclick = () => {
+        state.posts = state.posts.filter(x => x.id !== Number(b.dataset.delpost));
+        save(); refreshPostsViews();
+      };
+    });
+
+    container.querySelectorAll('[data-comment-input]').forEach(inp => {
+      inp.oninput = () => { commentDraft[inp.dataset.commentInput] = inp.value; };
+      inp.onkeydown = e => {
+        if (e.key === 'Enter') {
+          const pid = inp.dataset.commentInput;
+          const sendBtn = container.querySelector(`[data-send-comment="${pid}"]`);
+          if (sendBtn) sendBtn.click();
+        }
+      };
+    });
+
+    container.querySelectorAll('[data-emoji-trigger]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const inputEl = document.getElementById(btn.dataset.targetInput);
+        toggleEmojiPicker(btn, inputEl);
+      };
+    });
+
+    container.querySelectorAll('[data-send-comment]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const pid = Number(btn.dataset.sendComment);
+        const inputEl = document.getElementById('comment-input-' + pid);
+        if (!inputEl) return;
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        const post = state.posts.find(x => x.id === pid);
+        if (!post) return;
+        post.comments = Array.isArray(post.comments) ? post.comments : [];
+        post.comments.push({
+          id: Date.now(),
+          isMine: true,
+          authorName: state.profile.name || 'Пользователь',
+          text,
+          reactions: { fire: 0 },
+          liked: false
+        });
+        inputEl.value = '';
+        delete commentDraft[pid];
+        save();
+        refreshPostsViews();
+      };
+    });
+  }
+
+  function renderFeed() {
+    const list = document.getElementById('feedList');
+    if (!list) return;
+    if (!state.posts.length) { list.innerHTML = ''; return; }
+    list.innerHTML = state.posts.map(p => buildPostHtml(p)).join('');
+    bindPostEvents(list);
+  }
+
+  function renderProfileTab() {
+    const box = document.getElementById('profileTabContent');
+    if (!box) return;
+    if (activeProfileTab === 'posts') {
+      const myPosts = state.posts.filter(x => x.isMine);
+      if (!myPosts.length) { box.innerHTML = ''; return; }
+      box.innerHTML = myPosts.map(p => buildPostHtml(p)).join('');
+      bindPostEvents(box);
+    } else if (activeProfileTab === 'photos') {
+      const myPhotos = getMyPhotos();
+      box.innerHTML = myPhotos.length ? `<div class="gallery">${myPhotos.map(src => `<img src="${src}">`).join('')}</div>` : '';
+    } else if (activeProfileTab === 'music') {
+      box.innerHTML = `
+        <div class="player">
+          <div class="player-track" id="profileNowPlaying">Выбери трек из своего списка</div>
+          <div class="player-controls"><audio id="profileAudioPlayer" controls></audio></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="profileTrackUrl" placeholder="Ссылка на mp3" style="flex:1;min-width:130px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:8px 10px;font-size:.78rem;">
+            <input id="profileTrackName" placeholder="Название трека" style="width:130px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:8px 10px;font-size:.78rem;">
+            <button class="btn btn-sec" id="profileAddTrackBtn">Добавить</button>
+          </div>
+        </div>
+        <div id="profileTrackList"></div>
+      `;
+      const listEl = document.getElementById('profileTrackList');
+      listEl.innerHTML = state.tracks.map((t, i) => `
+        <div class="track-item" data-ptrack="${i}">
+          <span>${escapeHtml(t.name)}</span>
+          <span style="color:var(--accent)">▶</span>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('[data-ptrack]').forEach(item => {
+        item.onclick = () => {
+          const t = state.tracks[Number(item.dataset.ptrack)];
+          const audio = document.getElementById('profileAudioPlayer');
+          if (!audio) return;
+          audio.src = t.url; audio.play();
+          document.getElementById('profileNowPlaying').textContent = 'Сейчас играет: ' + t.name;
+          listEl.querySelectorAll('.track-item').forEach(x => x.classList.remove('active'));
+          item.classList.add('active');
+        };
+      });
+      document.getElementById('profileAddTrackBtn').onclick = () => {
+        const name = document.getElementById('profileTrackName').value.trim();
+        const url = document.getElementById('profileTrackUrl').value.trim();
+        if (!name || !url) return;
+        state.tracks.push({ name, url });
+        save(); renderProfileTab(); renderTracks(); renderProfile();
+      };
+    } else {
+      const p = state.profile;
+      box.innerHTML = `
+        <div class="list-card" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <div class="name">О себе</div>
+          <div class="desc" style="white-space:pre-wrap;">${escapeHtml(p.bio || 'Пока ничего не рассказано.')}</div>
+          <div class="desc">📍 Город: ${escapeHtml(p.city || 'не указан')}</div>
+          <div class="desc">🟢 Статус: ${escapeHtml(p.status || 'онлайн')}</div>
+        </div>
+      `;
+    }
+  }
+
+  function getAllPhotos() {
+    const fromPosts = state.posts.filter(p => p.img).map(p => p.img);
+    const legacy = state.photos.map(p => p.src);
+    return [...fromPosts, ...legacy];
+  }
+  function getMyPhotos() {
+    return state.posts.filter(p => p.isMine && p.img).map(p => p.img);
+  }
+
+  function applyProfileAppearance() {
+    const p = state.profile;
+    const headerCard = document.getElementById('profileHeaderCard');
+    if (p.bgImage) {
+      document.body.style.backgroundImage = `linear-gradient(rgba(15,5,7,0.55), rgba(15,5,7,0.75)), url("${p.bgImage}")`;
+      document.body.style.backgroundColor = '#0f0507';
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else if (p.bgColor) {
+      document.body.style.backgroundImage = 'none';
+      document.body.style.backgroundColor = p.bgColor;
+    } else {
+      document.body.style.backgroundImage = '';
+      document.body.style.backgroundColor = '#0f0507';
+    }
+
+    if (p.headerImage) {
+      headerCard.style.backgroundImage = `linear-gradient(180deg, rgba(15,5,7,0.18) 0%, rgba(25,9,13,0.72) 62%, #19090d 100%), url("${p.headerImage}")`;
+      headerCard.style.backgroundSize = 'cover, cover';
+      headerCard.style.backgroundPosition = 'center, center';
+      headerCard.style.backgroundColor = '#19090d';
+    } else if (p.headerColor) {
+      headerCard.style.backgroundImage = `linear-gradient(180deg, rgba(15,5,7,0) 0%, rgba(25,9,13,0.45) 45%, #19090d 100%)`;
+      headerCard.style.backgroundColor = p.headerColor;
+    } else {
+      headerCard.style.backgroundImage = 'linear-gradient(180deg, #5e0b16 0%, #d91e36 22%, #19090d 100%)';
+      headerCard.style.backgroundColor = '#19090d';
+    }
+  }
+
+  function renderProfile() {
+    const p = state.profile;
+    applyProfileAppearance();
+    const av = document.getElementById('profileAvatar');
+    av.innerHTML = p.avatar ? `<img src="${p.avatar}">` : escapeHtml(getInitials(p.name));
+    document.getElementById('profileName').textContent = p.name || 'Без имени';
+    document.getElementById('profileUsername').textContent = '@' + (p.username || 'me');
+    document.getElementById('profileBio').textContent = p.bio || 'Пока нет описания.';
+    document.getElementById('profileMeta').innerHTML =
+      (p.city ? `<span>📍 ${escapeHtml(p.city)}</span>` : '') +
+      `<span>🟢 ${escapeHtml(p.status || 'онлайн')}</span>`;
+
+    const myPosts = state.posts.filter(x => x.isMine);
+    const myPhotos = getMyPhotos();
+    document.getElementById('pStatPosts').textContent = myPosts.length;
+    document.getElementById('pStatPhotos').textContent = myPhotos.length;
+    const tracksEl = document.getElementById('pStatTracks');
+    if (tracksEl) tracksEl.textContent = state.tracks.length;
+    document.getElementById('pStatFriends').textContent = state.friends.filter(f => f.added).length;
+    document.getElementById('pStatComms').textContent = state.communities.filter(c => c.joined).length;
+
+    const rightAv = document.getElementById('rightAvatar');
+    rightAv.innerHTML = p.avatar ? `<img src="${p.avatar}">` : escapeHtml(getInitials(p.name));
+    document.getElementById('rightName').textContent = p.name || 'Профиль';
+    document.getElementById('rightUsername').textContent = '@' + (p.username || 'me') + ' · ' + (p.status || 'онлайн');
+
+    document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('active', t.dataset.ptab === activeProfileTab));
+    const profileView = document.getElementById('view-profile');
+    if (profileView && profileView.classList.contains('active')) renderProfileTab();
+  }
+
+  document.querySelectorAll('.ptab').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeProfileTab = tab.dataset.ptab;
+      state.activeProfileTab = activeProfileTab;
+      save();
+      renderProfileTab();
+    };
+  });
+
+  const editForm = document.getElementById('editForm');
+  const editBgForm = document.getElementById('editBgForm');
+  const editHeaderForm = document.getElementById('editHeaderForm');
+
+  function closeAllEditForms() {
+    editForm.classList.remove('open');
+    editBgForm.classList.remove('open');
+    editHeaderForm.classList.remove('open');
+  }
+
+  document.getElementById('editProfileMenuBtn').onclick = () => {
+    goToProfileView(); closeAllEditForms();
+    const p = state.profile;
+    document.getElementById('editName').value = p.name || '';
+    document.getElementById('editUsername').value = p.username || '';
+    document.getElementById('editBio').value = p.bio || '';
+    document.getElementById('editCity').value = p.city || '';
+    currentAvatarData = p.avatar || null;
+    showImgPreview('editAvatarPreview', p.avatar || null);
+    editForm.classList.add('open');
+  };
+  document.getElementById('cancelEditBtn').onclick = () => {
+    editForm.classList.remove('open'); currentAvatarData = null;
+    document.getElementById('editAvatarInput').value = '';
+    showImgPreview('editAvatarPreview', null);
+  };
+  document.getElementById('editAvatarInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) { showImgPreview('editAvatarPreview', null); return; }
+    compressImage(file, 128, 0.6, dataUrl => {
+      currentAvatarData = dataUrl;
+      showImgPreview('editAvatarPreview', dataUrl);
+    });
+  };
+  document.getElementById('removeAvatarPreview').onclick = () => {
+    currentAvatarData = null; document.getElementById('editAvatarInput').value = '';
+    showImgPreview('editAvatarPreview', null);
+  };
+  document.getElementById('saveProfileBtn').onclick = () => {
+    state.profile.name = document.getElementById('editName').value.trim() || 'Без имени';
+    state.profile.username = document.getElementById('editUsername').value.trim().replace(/^@/, '') || 'me';
+    state.profile.bio = document.getElementById('editBio').value.trim();
+    state.profile.city = document.getElementById('editCity').value.trim();
+    if (currentAvatarData !== undefined) state.profile.avatar = currentAvatarData;
+    save(); editForm.classList.remove('open'); currentAvatarData = null;
+    refreshPostsViews();
+  };
+
+  document.getElementById('editBgMenuBtn').onclick = () => {
+    goToProfileView(); closeAllEditForms();
+    currentBgData = state.profile.bgImage || null;
+    showImgPreview('editBgPreview', state.profile.bgImage || null);
+    document.getElementById('editBgColor').value = state.profile.bgColor || '#0f0507';
+    editBgForm.classList.add('open');
+  };
+  document.getElementById('editBgInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) { showImgPreview('editBgPreview', null); return; }
+    compressImage(file, 800, 0.55, dataUrl => {
+      currentBgData = dataUrl; showImgPreview('editBgPreview', dataUrl);
+    });
+  };
+  document.getElementById('removeBgPreview').onclick = () => {
+    currentBgData = null; document.getElementById('editBgInput').value = '';
+    showImgPreview('editBgPreview', null);
+  };
+  document.getElementById('resetBgBtn').onclick = () => {
+    state.profile.bgImage = null; state.profile.bgColor = null;
+    save(); editBgForm.classList.remove('open'); renderProfile();
+  };
+  document.getElementById('cancelBgBtn').onclick = () => { editBgForm.classList.remove('open'); currentBgData = null; };
+  document.getElementById('saveBgBtn').onclick = () => {
+    const color = document.getElementById('editBgColor').value;
+    if (currentBgData) { state.profile.bgImage = currentBgData; state.profile.bgColor = null; }
+    else { state.profile.bgImage = null; state.profile.bgColor = color; }
+    save(); editBgForm.classList.remove('open'); renderProfile();
+  };
+
+  document.getElementById('editHeaderMenuBtn').onclick = () => {
+    goToProfileView(); closeAllEditForms();
+    currentHeaderData = state.profile.headerImage || null;
+    showImgPreview('editHeaderPreview', state.profile.headerImage || null);
+    document.getElementById('editHeaderColor').value = state.profile.headerColor || '#d91e36';
+    editHeaderForm.classList.add('open');
+  };
+  document.getElementById('editHeaderInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) { showImgPreview('editHeaderPreview', null); return; }
+    compressImage(file, 800, 0.55, dataUrl => {
+      currentHeaderData = dataUrl; showImgPreview('editHeaderPreview', dataUrl);
+    });
+  };
+  document.getElementById('removeHeaderPreview').onclick = () => {
+    currentHeaderData = null; document.getElementById('editHeaderInput').value = '';
+    showImgPreview('editHeaderPreview', null);
+  };
+  document.getElementById('resetHeaderBtn').onclick = () => {
+    state.profile.headerImage = null; state.profile.headerColor = null;
+    save(); editHeaderForm.classList.remove('open'); renderProfile();
+  };
+  document.getElementById('cancelHeaderBtn').onclick = () => { editHeaderForm.classList.remove('open'); currentHeaderData = null; };
+  document.getElementById('saveHeaderBtn').onclick = () => {
+    const color = document.getElementById('editHeaderColor').value;
+    if (currentHeaderData) { state.profile.headerImage = currentHeaderData; state.profile.headerColor = null; }
+    else { state.profile.headerImage = null; state.profile.headerColor = color; }
+    save(); editHeaderForm.classList.remove('open'); renderProfile();
+  };
+
+  document.getElementById('quickAvatarBtn').onclick = () => document.getElementById('quickAvatarInput').click();
+  document.getElementById('quickAvatarInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, 128, 0.6, dataUrl => {
+      state.profile.avatar = dataUrl;
+      save(); refreshPostsViews();
+    });
+    e.target.value = '';
+  };
+
+  document.getElementById('postImage').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) { currentImgData = null; showImgPreview('feedImgPreview', null); return; }
+    compressImage(file, 420, 0.55, dataUrl => { currentImgData = dataUrl; showImgPreview('feedImgPreview', dataUrl); });
+  };
+  document.getElementById('removeFeedImg').onclick = () => {
+    currentImgData = null; document.getElementById('postImage').value = '';
+    showImgPreview('feedImgPreview', null);
+  };
+  document.getElementById('addPostBtn').onclick = () => {
+    const text = document.getElementById('postText').value.trim();
+    if (!text && !currentImgData) return;
+    state.posts.unshift({
+      id: Date.now(), isMine: true, name: state.profile.name, initials: getInitials(state.profile.name),
+      time: 'только что', text, img: currentImgData,
+      reactions: { fire: 0, megaphone: 0 }, liked: false, comments: []
+    });
+    document.getElementById('postText').value = '';
+    document.getElementById('postImage').value = '';
+    currentImgData = null; showImgPreview('feedImgPreview', null);
+    save(); refreshPostsViews();
+  };
+
+  const profileComposer = document.getElementById('profileComposer');
+  document.getElementById('openProfilePostBtn').onclick = () => {
+    const open = profileComposer.style.display === 'block';
+    profileComposer.style.display = open ? 'none' : 'block';
+  };
+  document.getElementById('cancelProfilePostBtn').onclick = () => {
+    profileComposer.style.display = 'none';
+    document.getElementById('profilePostText').value = '';
+    document.getElementById('profilePostImage').value = '';
+    profileImgData = null; showImgPreview('profileImgPreview', null);
+  };
+  document.getElementById('profilePostImage').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) { profileImgData = null; showImgPreview('profileImgPreview', null); return; }
+    compressImage(file, 420, 0.55, dataUrl => { profileImgData = dataUrl; showImgPreview('profileImgPreview', dataUrl); });
+  };
+  document.getElementById('removeProfileImg').onclick = () => {
+    profileImgData = null; document.getElementById('profilePostImage').value = '';
+    showImgPreview('profileImgPreview', null);
+  };
+  document.getElementById('publishProfilePostBtn').onclick = () => {
+    const text = document.getElementById('profilePostText').value.trim();
+    if (!text && !profileImgData) return;
+    state.posts.unshift({
+      id: Date.now(), isMine: true, name: state.profile.name, initials: getInitials(state.profile.name),
+      time: 'только что', text, img: profileImgData,
+      reactions: { fire: 0, megaphone: 0 }, liked: false, comments: []
+    });
+    document.getElementById('profilePostText').value = '';
+    document.getElementById('profilePostImage').value = '';
+    profileImgData = null; showImgPreview('profileImgPreview', null);
+    profileComposer.style.display = 'none';
+    activeProfileTab = 'posts'; state.activeProfileTab = 'posts';
+    document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('active', t.dataset.ptab === 'posts'));
+    save(); refreshPostsViews();
+  };
+
+  function renderTracks() {
+    const el = document.getElementById('trackList');
+    if (!el) return;
+    el.innerHTML = state.tracks.map((t, i) => `
+      <div class="track-item" data-track="${i}">
+        <span>${escapeHtml(t.name)}</span>
+        <span style="color:var(--accent)">▶</span>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-track]').forEach(item => {
+      item.onclick = () => {
+        const t = state.tracks[Number(item.dataset.track)];
+        const audio = document.getElementById('audioPlayer');
+        audio.src = t.url; audio.play();
+        document.getElementById('nowPlaying').textContent = 'Сейчас играет: ' + t.name;
+        el.querySelectorAll('.track-item').forEach(x => x.classList.remove('active'));
+        item.classList.add('active');
+      };
+    });
+  }
+  document.getElementById('addTrackBtn').onclick = () => {
+    const name = document.getElementById('customTrackName').value.trim();
+    const url = document.getElementById('customTrackUrl').value.trim();
+    if (!name || !url) return;
+    state.tracks.push({ name, url });
+    document.getElementById('customTrackName').value = '';
+    document.getElementById('customTrackUrl').value = '';
+    save(); renderTracks(); if (activeProfileTab === 'music') renderProfileTab(); renderProfile();
+  };
+
+  function renderChats() {
+    const el = document.getElementById('chatList');
+    el.innerHTML = state.chats.map(c => `
+      <div class="chat-item ${activeChatId === c.id ? 'active' : ''}" data-chat="${c.id}">
+        <div class="avatar">${c.initials}</div>
+        <div class="chat-item-name">${c.name}</div>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-chat]').forEach(item => {
+      item.onclick = () => { activeChatId = item.dataset.chat; renderChats(); renderMessages(); };
+    });
+  }
+  function renderMessages() {
+    const head = document.getElementById('chatHead');
+    const box = document.getElementById('messages');
+    const input = document.getElementById('msgInput');
+    const btn = document.getElementById('sendMsgBtn');
+    const chat = state.chats.find(c => c.id === activeChatId);
+    if (!chat) {
+      head.textContent = 'Выбери чат'; box.innerHTML = '';
+      input.disabled = true; btn.disabled = true; return;
+    }
+    head.textContent = chat.name;
+    input.disabled = false; btn.disabled = false;
+    box.innerHTML = chat.messages.map(m => `<div class="msg ${m.me ? 'out' : 'in'}">${escapeHtml(m.text)}</div>`).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text || !activeChatId) return;
+    const chat = state.chats.find(c => c.id === activeChatId);
+    chat.messages.push({ me: true, text });
+    input.value = '';
+    save(); renderMessages(); renderChats();
+  }
+  document.getElementById('sendMsgBtn').onclick = sendMessage;
+  document.getElementById('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+
+  function renderFriends() {
+    const el = document.getElementById('friendsList');
+    el.innerHTML = state.friends.map(f => `
+      <div class="list-card">
+        <div class="avatar">${f.name[0]}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(f.name)}</div>
+          <div class="desc">${f.added ? 'В друзьях' : 'Не в друзьях'}</div>
+        </div>
+        <button class="btn ${f.added ? 'btn-sec' : ''}" data-friend="${f.id}">${f.added ? 'Удалить' : 'Добавить'}</button>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-friend]').forEach(b => {
+      b.onclick = () => {
+        const f = state.friends.find(x => x.id === b.dataset.friend);
+        f.added = !f.added;
+        save(); renderFriends(); updateStats(); renderProfile();
+      };
+    });
+  }
+  function renderComms() {
+    const el = document.getElementById('commList');
+    el.innerHTML = state.communities.map(c => `
+      <div class="list-card">
+        <div class="avatar">${c.name[0]}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(c.name)}</div>
+          <div class="desc">${escapeHtml(c.desc)}</div>
+        </div>
+        <button class="btn ${c.joined ? 'btn-sec' : ''}" data-comm="${c.id}">${c.joined ? 'Выйти' : 'Вступить'}</button>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-comm]').forEach(b => {
+      b.onclick = () => {
+        const c = state.communities.find(x => x.id === b.dataset.comm);
+        c.joined = !c.joined;
+        save(); renderComms(); updateStats(); renderProfile();
+      };
+    });
+  }
+  document.getElementById('addCommBtn').onclick = () => {
+    const name = document.getElementById('commName').value.trim();
+    const desc = document.getElementById('commDesc').value.trim();
+    if (!name) return;
+    state.communities.unshift({ id: 'g' + Date.now(), name, desc: desc || 'Без описания', joined: true });
+    document.getElementById('commName').value = '';
+    document.getElementById('commDesc').value = '';
+    save(); renderComms(); updateStats(); renderProfile();
+  };
+
+  function updateStats() {
+    document.getElementById('statPosts').textContent = state.posts.length;
+    document.getElementById('statPhotos').textContent = getAllPhotos().length;
+    document.getElementById('statFriends').textContent = state.friends.filter(f => f.added).length;
+    document.getElementById('statComms').textContent = state.communities.filter(c => c.joined).length;
+  }
+
+  function exportBackup() {
+    const data = JSON.stringify(state, null, 2);
+    const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'limfous-backup.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  document.getElementById('exportBackupBtn').onclick = exportBackup;
+  document.getElementById('exportBackupMenuBtn').onclick = exportBackup;
+  document.getElementById('importBackupBtn').onclick = () => document.getElementById('importBackupInput').click();
+  document.getElementById('importBackupMenuBtn').onclick = () => document.getElementById('importBackupInput').click();
+  document.getElementById('importBackupInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed || typeof parsed !== 'object' || !parsed.profile) throw new Error('Неверный формат');
+        state = normalizeState(parsed);
+        state.photos = state.photos.filter(p => !p.isMine);
+        activeProfileTab = state.activeProfileTab || 'posts';
+        save();
+        renderFeed(); renderTracks(); renderChats(); renderMessages();
+        renderFriends(); renderComms(); renderProfile(); updateStats();
+        setActiveView(state.activeView || 'feed', true);
+        alert('Резервная копия загружена');
+      } catch (err) { alert('Ошибка: ' + err.message); }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  };
+
+  renderFeed();
+  renderTracks();
+  renderChats();
+  renderMessages();
+  renderFriends();
+  renderComms();
+  renderProfile();
+  updateStats();
+  setActiveView(state.activeView || 'feed', true);
+  window.addEventListener('beforeunload', save);
+  save();
+</script>
+</body>
+</html>
