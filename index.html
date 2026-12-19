@@ -941,6 +941,20 @@
   .together-row { display:flex; align-items:center; gap:6px; margin-top:10px; color:var(--muted); font-size:.66rem; }
   .together-avatars { display:flex; }.together-avatar { width:21px; height:21px; display:grid; place-items:center; border-radius:50%; border:2px solid var(--panel2); background:linear-gradient(135deg,#5966d8,#d91e36); color:#fff; font-size:.55rem; font-weight:800; margin-left:-5px; }
   .together-avatar:first-child { margin-left:0; }
+  .side-player-controls { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-top:10px; }
+  .side-tool-btn { height:28px; border:1px solid var(--border); border-radius:8px; background:var(--panel2); color:var(--muted); cursor:pointer; font-size:.76rem; transition:.15s; }
+  .side-tool-btn:hover { color:var(--text); border-color:var(--accent-soft); }
+  .side-tool-btn.active { background:#111; color:#fff; border-color:#111; }
+  .side-secondary-controls { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px; }
+  .side-volume { width:100%; accent-color:var(--accent); grid-column:span 1; height:28px; }
+  .share-wrap { position:relative; }
+  .share-menu { position:absolute; right:0; bottom:34px; width:190px; padding:7px; border:1px solid var(--border); border-radius:12px; background:#14090d; box-shadow:0 12px 30px rgba(0,0,0,.55); display:none; z-index:30; }
+  .share-menu.open { display:block; }
+  .share-menu button { width:100%; border:0; background:transparent; color:var(--text); text-align:left; border-radius:8px; padding:7px 8px; cursor:pointer; font-size:.72rem; }
+  .share-menu button:hover { background:var(--accent-soft-bg); }
+  .share-friends { display:none; max-height:120px; overflow-y:auto; margin-top:4px; }
+  .share-friends.open { display:block; }
+  .share-friends button { color:var(--accent-soft-text); }
   .right-title { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; font-weight: 700; }
   .mini-stat { display: flex; justify-content: space-between; padding: 8px 10px; background: var(--panel2); border-radius: 10px; margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; }
 
@@ -1213,7 +1227,28 @@
           <div class="side-track-name" id="sideTrackName">Demo Track 1</div>
           <div class="side-track-label">Слушают вместе</div>
         </div>
+        <button class="side-tool-btn" id="sideAddBtn" type="button" title="Добавить в свою музыку">＋</button>
+      </div>
+      <div class="side-player-controls">
+        <button class="side-tool-btn" id="sidePrevBtn" type="button" title="Предыдущий трек">|◀</button>
         <button class="side-play" id="sidePlayBtn" type="button" title="Воспроизвести">▶</button>
+        <button class="side-tool-btn" id="sideNextBtn" type="button" title="Следующий трек">▶|</button>
+        <button class="side-tool-btn" id="sideShuffleBtn" type="button" title="Случайный порядок">⇄</button>
+        <button class="side-tool-btn" id="sideRepeatBtn" type="button" title="Повторять трек">↻</button>
+      </div>
+      <div class="side-secondary-controls">
+        <input class="side-volume" id="sideVolume" type="range" min="0" max="1" step="0.05" value="1" title="Громкость">
+        <button class="side-tool-btn" id="sideBroadcastBtn" type="button" title="Транслировать, что слушаешь">◉</button>
+        <div class="share-wrap">
+          <button class="side-tool-btn" id="sideShareBtn" type="button" title="Поделиться">↗</button>
+          <div class="share-menu" id="sideShareMenu">
+            <button type="button" data-share="feed">Опубликовать пост</button>
+            <button type="button" data-share="profile">Поставить в профиль</button>
+            <button type="button" data-share="friends">Отправить другу</button>
+            <div class="share-friends" id="shareFriends"></div>
+          </div>
+        </div>
+        <span></span>
       </div>
       <div class="together-row">
         <div class="together-avatars"><span class="together-avatar">И</span><span class="together-avatar">М</span><span class="together-avatar">Д</span></div>
@@ -1473,6 +1508,10 @@
   document.addEventListener('click', e => {
     if (!e.target.closest('.emoji-picker') && !e.target.closest('[data-emoji-trigger]')) {
       closeAllEmojiPickers();
+    }
+    if (!e.target.closest('.share-wrap')) {
+      document.getElementById('sideShareMenu')?.classList.remove('open');
+      document.getElementById('shareFriends')?.classList.remove('open');
     }
   });
 
@@ -2108,15 +2147,57 @@
   const sideAudio = document.getElementById('sideAudio');
   const sidePlayBtn = document.getElementById('sidePlayBtn');
   const listeningWidget = document.getElementById('listeningWidget');
+  let sideTrackIndex = 0;
+  let sideShuffle = false;
+  let sideRepeat = false;
+
+  function loadSideTrack(index, autoplay = false) {
+    if (!state.tracks.length) return;
+    sideTrackIndex = (index + state.tracks.length) % state.tracks.length;
+    const track = state.tracks[sideTrackIndex];
+    sideAudio.src = track.url;
+    document.getElementById('sideTrackName').textContent = track.name;
+    const sideAdd = document.getElementById('sideAddBtn');
+    if (sideAdd) {
+      const saved = JSON.parse(localStorage.getItem('lymphus_my_tracks') || '[]');
+      const exists = saved.some(t => t.url === track.url);
+      sideAdd.textContent = exists ? '✓' : '＋';
+      sideAdd.classList.toggle('active', exists);
+    }
+    if (localStorage.getItem('lymphus_broadcast') === 'true') {
+      state.profile.status = `слушает сейчас: ${track.name}`;
+      if (typeof renderProfile === 'function') renderProfile();
+    }
+    if (autoplay) sideAudio.play().catch(() => {});
+  }
+
   if (sideAudio && sidePlayBtn && listeningWidget) {
-    sideAudio.src = state.tracks[0]?.url || '';
+    loadSideTrack(0);
     sidePlayBtn.onclick = () => {
-      if (sideAudio.paused) {
-        sideAudio.play().catch(() => {});
-      } else {
-        sideAudio.pause();
-      }
+      if (sideAudio.paused) sideAudio.play().catch(() => {});
+      else sideAudio.pause();
     };
+    document.getElementById('sidePrevBtn').onclick = () => loadSideTrack(sideTrackIndex - 1, true);
+    document.getElementById('sideNextBtn').onclick = () => {
+      if (sideShuffle) loadSideTrack(Math.floor(Math.random() * state.tracks.length), true);
+      else loadSideTrack(sideTrackIndex + 1, true);
+    };
+    document.getElementById('sideShuffleBtn').onclick = e => {
+      sideShuffle = !sideShuffle;
+      e.currentTarget.classList.toggle('active', sideShuffle);
+    };
+    document.getElementById('sideRepeatBtn').onclick = e => {
+      sideRepeat = !sideRepeat;
+      sideAudio.loop = sideRepeat;
+      e.currentTarget.classList.toggle('active', sideRepeat);
+    };
+    sideAudio.addEventListener('ended', () => {
+      if (!sideRepeat) {
+        if (sideShuffle) loadSideTrack(Math.floor(Math.random() * state.tracks.length), true);
+        else loadSideTrack(sideTrackIndex + 1, true);
+      }
+    });
+    document.getElementById('sideVolume').oninput = e => { sideAudio.volume = Number(e.target.value); };
     sideAudio.addEventListener('play', () => {
       listeningWidget.classList.add('playing');
       sidePlayBtn.textContent = '❚❚';
@@ -2124,6 +2205,81 @@
     sideAudio.addEventListener('pause', () => {
       listeningWidget.classList.remove('playing');
       sidePlayBtn.textContent = '▶';
+    });
+
+    const sideAddBtn = document.getElementById('sideAddBtn');
+    const syncSideAdd = () => {
+      const track = state.tracks[sideTrackIndex];
+      const saved = JSON.parse(localStorage.getItem('lymphus_my_tracks') || '[]');
+      const exists = saved.some(t => t.url === track.url);
+      sideAddBtn.textContent = exists ? '✓' : '＋';
+      sideAddBtn.classList.toggle('active', exists);
+    };
+    syncSideAdd();
+    sideAddBtn.onclick = () => {
+      const track = state.tracks[sideTrackIndex];
+      const saved = JSON.parse(localStorage.getItem('lymphus_my_tracks') || '[]');
+      const index = saved.findIndex(t => t.url === track.url);
+      if (index >= 0) saved.splice(index, 1);
+      else saved.push(track);
+      localStorage.setItem('lymphus_my_tracks', JSON.stringify(saved));
+      syncSideAdd();
+    };
+
+    const broadcastBtn = document.getElementById('sideBroadcastBtn');
+    const syncBroadcast = () => {
+      const active = localStorage.getItem('lymphus_broadcast') === 'true';
+      broadcastBtn.classList.toggle('active', active);
+      state.profile.status = active ? `слушает сейчас: ${state.tracks[sideTrackIndex]?.name || ''}` : 'онлайн';
+    };
+    syncBroadcast();
+    broadcastBtn.onclick = () => {
+      const active = localStorage.getItem('lymphus_broadcast') !== 'true';
+      localStorage.setItem('lymphus_broadcast', String(active));
+      syncBroadcast();
+      save();
+      renderProfile();
+    };
+
+    const shareBtn = document.getElementById('sideShareBtn');
+    const shareMenu = document.getElementById('sideShareMenu');
+    const shareFriends = document.getElementById('shareFriends');
+    shareBtn.onclick = e => {
+      e.stopPropagation();
+      shareMenu.classList.toggle('open');
+      shareFriends.classList.remove('open');
+    };
+    shareMenu.querySelectorAll('[data-share]').forEach(option => {
+      option.onclick = e => {
+        e.stopPropagation();
+        const type = option.dataset.share;
+        const track = state.tracks[sideTrackIndex];
+        if (type === 'feed') {
+          state.posts.unshift({ id: Date.now(), isMine: true, authorName: state.profile.name || 'Пользователь', text: `♫ Слушаю: ${track.name}`, img: null, reactions: { fire: 0, megaphone: 0 }, liked: false, comments: [] });
+          save(); refreshPostsViews(); shareMenu.classList.remove('open');
+          setActiveView('feed');
+        } else if (type === 'profile') {
+          state.profile.status = `слушает сейчас: ${track.name}`;
+          localStorage.setItem('lymphus_broadcast', 'true');
+          syncBroadcast(); save(); renderProfile(); shareMenu.classList.remove('open');
+        } else if (type === 'friends') {
+          shareFriends.innerHTML = state.friends.filter(f => f.added).map(f => `<button type="button" data-send-track-friend="${escapeHtml(f.name)}">→ ${escapeHtml(f.name)}</button>`).join('') || '<button type="button">Нет друзей</button>';
+          shareFriends.classList.toggle('open');
+          shareFriends.querySelectorAll('[data-send-track-friend]').forEach(friendBtn => {
+            friendBtn.onclick = ev => {
+              ev.stopPropagation();
+              const friendName = friendBtn.dataset.sendTrackFriend;
+              let chat = state.chats.find(c => c.name === friendName);
+              if (!chat) {
+                chat = { id: 'c' + Date.now(), name: friendName, initials: friendName[0] || '?', messages: [] };
+                state.chats.push(chat);
+              }
+              chat.messages.push({ me: true, text: `♫ Слушаю: ${track.name}` });
+              save(); renderChats(); shareMenu.classList.remove('open');
+            };
+          });
+        }
+      };
     });
   }
   document.getElementById('addTrackBtn').onclick = () => {
