@@ -1636,7 +1636,7 @@
       inp.onkeydown = e => {
         if (e.key === 'Enter') {
           const pid = inp.dataset.commentInput;
-          const sendBtn = container.querySelector(`[data-send-comment="${pid}"]`);
+          const sendBtn = inp.closest('.comment-composer')?.querySelector(`[data-send-comment="${pid}"]`);
           if (sendBtn) sendBtn.click();
         }
       };
@@ -1645,7 +1645,7 @@
     container.querySelectorAll('[data-emoji-trigger]').forEach(btn => {
       btn.onclick = e => {
         e.stopPropagation();
-        const inputEl = document.getElementById(btn.dataset.targetInput);
+        const inputEl = btn.closest('.comment-composer')?.querySelector('[data-comment-input]');
         toggleEmojiPicker(btn, inputEl);
       };
     });
@@ -1654,7 +1654,7 @@
       btn.onclick = e => {
         e.stopPropagation();
         const pid = Number(btn.dataset.sendComment);
-        const inputEl = document.getElementById('comment-input-' + pid);
+        const inputEl = btn.closest('.comment-composer')?.querySelector('[data-comment-input]');
         if (!inputEl) return;
         const text = inputEl.value.trim();
         if (!text) return;
