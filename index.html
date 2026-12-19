@@ -717,8 +717,8 @@
 
   /* Gear */
   .profile-settings {
-    position: fixed;
-    right: 22px;
+    position: absolute;
+    right: 14px;
     top: 18px;
     bottom: auto;
     z-index: 999;
@@ -906,7 +906,7 @@
   .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
   /* Rightbar */
-  .rightbar { background: var(--panel); border-left: 1px solid var(--border); padding: 20px 14px; overflow-y: auto; }
+  .rightbar { background: var(--panel); border-left: 1px solid var(--border); padding: 70px 14px 20px; overflow-y: auto; position: relative; }
   .profile-card {
     background: var(--panel2);
     border: 1px solid var(--border);
@@ -1284,6 +1284,10 @@
 </div>
 
 <script>
+  const rightbarSettings = document.querySelector('.profile-settings');
+  const rightbarPanel = document.querySelector('.rightbar');
+  if (rightbarSettings && rightbarPanel) rightbarPanel.insertBefore(rightbarSettings, rightbarPanel.firstChild);
+
   const VERIFIED_BADGE_HTML = `
     <span class="verified-badge">
       <svg viewBox="0 0 24 24" fill="none">
