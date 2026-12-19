@@ -368,7 +368,28 @@
     flex-direction: column;
     gap: 8px;
   }
-  .comment-item { display: flex; align-items: flex-start; gap: 8px; }
+  .comment-item { display: flex; align-items: flex-start; gap: 8px; position: relative; }
+  .comment-delete-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(15,5,7,.88);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(.85);
+    transition: opacity .15s ease, transform .15s ease, background .15s ease;
+  }
+  .comment-item:hover .comment-delete-btn,
+  .comment-item:focus-within .comment-delete-btn {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .comment-delete-btn:hover { background: var(--accent); }
   .comment-avatar-col { width: 26px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 2px; }
   .comment-body { flex: 1; min-width: 0; }
   .comment-text {
@@ -1536,6 +1557,7 @@
             const cFire = (c.reactions && c.reactions.fire) || 0;
             return `
             <div class="comment-item" data-comment-id="${c.id}">
+              <button class="comment-delete-btn" type="button" data-delete-comment="${p.id}:${c.id}" title="Удалить комментарий">×</button>
               <div class="comment-avatar-col">
                 ${renderUserAvatarLink()}
               </div>
@@ -1621,6 +1643,18 @@
         comment.liked = !comment.liked;
         comment.reactions.fire = Math.max(0, (comment.reactions.fire || 0) + (comment.liked ? 1 : -1));
         save(); refreshPostsViews();
+      };
+    });
+
+    container.querySelectorAll('[data-delete-comment]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const [postId, commentId] = btn.dataset.deleteComment.split(':').map(Number);
+        const post = state.posts.find(x => x.id === postId);
+        if (!post) return;
+        post.comments = (post.comments || []).filter(c => c.id !== commentId);
+        save();
+        refreshPostsViews();
       };
     });
 
