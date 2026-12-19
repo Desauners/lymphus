@@ -716,6 +716,21 @@
   }
 
   /* Gear */
+  .sidebar { position: relative; }
+  .sidebar .profile-settings {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    margin: 12px 14px 0;
+  }
+  .sidebar .gear-menu {
+    left: calc(100% + 10px);
+    right: auto;
+    top: auto;
+    bottom: 0;
+    align-items: flex-start;
+  }
   .profile-settings {
     position: absolute;
     left: 14px;
@@ -908,7 +923,7 @@
   .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
   /* Rightbar */
-  .rightbar { background: var(--panel); border-left: 1px solid var(--border); padding: 70px 14px 20px; overflow-y: auto; position: relative; }
+  .rightbar { background: var(--panel); border-left: 1px solid var(--border); padding: 20px 14px; overflow-y: auto; position: relative; }
   .profile-card {
     background: var(--panel2);
     border: 1px solid var(--border);
@@ -977,7 +992,7 @@
     <button class="nav-btn" data-view="friends"><span class="ico">👥</span><span class="txt">Друзья</span></button>
     <button class="nav-btn" data-view="messenger"><span class="ico">💬</span><span class="txt">Сообщения</span></button>
     <button class="nav-btn" data-view="music"><span class="ico">🎵</span><span class="txt">Музыка</span></button>
-    <button class="nav-btn" data-view="communities"><span class="ico">🌐</span><span class="txt">Паблики</span></button>
+    <button class="nav-btn" data-view="communities"><span class="ico">🌐</span><span class="txt">ПАБЛИК</span></button>
   </aside>
 
   <main class="main">
@@ -1286,9 +1301,9 @@
 </div>
 
 <script>
-  const rightbarSettings = document.querySelector('.profile-settings');
-  const rightbarPanel = document.querySelector('.rightbar');
-  if (rightbarSettings && rightbarPanel) rightbarPanel.insertBefore(rightbarSettings, rightbarPanel.firstChild);
+  const sidebarSettings = document.querySelector('.profile-settings');
+  const sidebarPanel = document.querySelector('.sidebar');
+  if (sidebarSettings && sidebarPanel) sidebarPanel.appendChild(sidebarSettings);
 
   const VERIFIED_BADGE_HTML = `
     <span class="verified-badge">
