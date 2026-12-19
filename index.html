@@ -719,7 +719,8 @@
   .profile-settings {
     position: fixed;
     right: 22px;
-    bottom: 22px;
+    top: 18px;
+    bottom: auto;
     z-index: 999;
     display: flex;
     align-items: center;
@@ -746,8 +747,9 @@
   }
   .gear-menu {
     position: absolute;
-    right: calc(100% + 10px);
-    bottom: 0;
+    right: 0;
+    top: calc(100% + 10px);
+    bottom: auto;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -755,14 +757,14 @@
     width: max-content;
     opacity: 0;
     visibility: hidden;
-    transform: translateX(8px);
+    transform: translateY(-8px);
     pointer-events: none;
     transition: 0.05s;
   }
   .profile-settings:hover .gear-menu, .profile-settings:focus-within .gear-menu {
     opacity: 1;
     visibility: visible;
-    transform: translateX(0);
+    transform: translateY(0);
     pointer-events: auto;
   }
   .gear-menu-item {
