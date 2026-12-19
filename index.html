@@ -2452,15 +2452,70 @@
     document.getElementById('statComms').textContent = state.communities.filter(c => c.joined).length;
   }
 
-  function exportBackup() {
-    const data = JSON.stringify(state, null, 2);
-    const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+  async function exportBackup() {
+    if (!window.crypto?.subtle) {
+      alert('Не удалось создать контрольную сумму: этот браузер не поддерживает криптографический API.');
+      return;
+    }
+
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key !== null) keys.push({ key, value: localStorage.getItem(key) });
+    }
+
+    const checksumInput = JSON.stringify({
+      entries: [...keys].sort((a, b) => a.key.localeCompare(b.key))
+    });
+    const checksumBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(checksumInput));
+    const checksum = Array.from(new Uint8Array(checksumBytes), b => b.toString(16).padStart(2, '0')).join('');
+
+    const backup = {
+      format: 'lymphus-full-local-storage',
+      formatVersion: 1,
+      createdAt: new Date().toISOString(),
+      origin: location.origin,
+      keyCount: keys.length,
+      keys,
+      integrity: {
+        algorithm: 'SHA-256',
+        checksum
+      }
+    };
+
+    const serialized = JSON.stringify(backup, null, 2);
+    let parsed;
+    try {
+      parsed = JSON.parse(serialized);
+    } catch (error) {
+      alert('Не удалось проверить корректность резервной копии.');
+      return;
+    }
+    if (!parsed || parsed.format !== backup.format || parsed.formatVersion !== backup.formatVersion ||
+        parsed.keyCount !== parsed.keys.length || parsed.origin !== location.origin) {
+      alert('Не удалось проверить целостность резервной копии.');
+      return;
+    }
+    const parsedChecksumInput = JSON.stringify({
+      entries: [...parsed.keys].sort((a, b) => a.key.localeCompare(b.key))
+    });
+    const parsedChecksumBytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parsedChecksumInput));
+    const parsedChecksum = Array.from(new Uint8Array(parsedChecksumBytes), b => b.toString(16).padStart(2, '0')).join('');
+    if (parsedChecksum !== parsed.integrity.checksum) {
+      alert('Контрольная сумма резервной копии не совпала.');
+      return;
+    }
+
+    const blob = new Blob([serialized], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     a.href = url;
-    a.download = 'limfous-backup.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    a.download = `lymphus-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
   document.getElementById('exportBackupBtn').onclick = exportBackup;
   document.getElementById('exportBackupMenuBtn').onclick = exportBackup;
