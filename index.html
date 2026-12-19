@@ -919,6 +919,28 @@
   .profile-card .avatar { width: 50px; height: 50px; margin: 0 auto 8px; font-size: 1.2rem; }
   .profile-card h3 { font-size: 0.88rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
   .profile-card p { color: var(--muted); font-size: 0.74rem; margin-top: 3px; }
+  .listening-widget {
+    background: linear-gradient(145deg, rgba(217,30,54,.22), var(--panel2));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .listening-head { display:flex; justify-content:space-between; align-items:center; font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:800; }
+  .live-dot { color:#ff5e72; }.live-dot::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#ff3d57; margin-right:5px; box-shadow:0 0 8px #ff3d57; }
+  .equalizer { height:38px; display:flex; align-items:flex-end; justify-content:center; gap:4px; margin:8px 0 5px; }
+  .equalizer i { width:5px; height:18%; border-radius:5px; background:linear-gradient(180deg,#ff7182,var(--accent)); transform-origin:bottom; animation:equalizerMove .85s ease-in-out infinite alternate; animation-play-state:paused; }
+  .equalizer i:nth-child(2n) { animation-duration:.62s }.equalizer i:nth-child(3n) { animation-duration:.72s }.equalizer i:nth-child(4n) { animation-duration:.48s }
+  .listening-widget.playing .equalizer i { animation-play-state:running; }
+  @keyframes equalizerMove { from { height:18%; } to { height:92%; } }
+  .side-track-row { display:flex; align-items:center; gap:8px; }
+  .side-track-info { min-width:0; flex:1; }
+  .side-track-name { font-size:.78rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .side-track-label { color:var(--muted); font-size:.66rem; margin-top:2px; }
+  .side-play { width:30px; height:30px; border:0; border-radius:50%; background:var(--accent); color:#fff; cursor:pointer; font-size:.72rem; }
+  .together-row { display:flex; align-items:center; gap:6px; margin-top:10px; color:var(--muted); font-size:.66rem; }
+  .together-avatars { display:flex; }.together-avatar { width:21px; height:21px; display:grid; place-items:center; border-radius:50%; border:2px solid var(--panel2); background:linear-gradient(135deg,#5966d8,#d91e36); color:#fff; font-size:.55rem; font-weight:800; margin-left:-5px; }
+  .together-avatar:first-child { margin-left:0; }
   .right-title { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; font-weight: 700; }
   .mini-stat { display: flex; justify-content: space-between; padding: 8px 10px; background: var(--panel2); border-radius: 10px; margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; }
 
@@ -1181,6 +1203,24 @@
   <input type="file" id="importBackupInput" accept=".json,application/json">
 
   <aside class="rightbar">
+    <div class="listening-widget" id="listeningWidget">
+      <div class="listening-head"><span class="live-dot">В эфире</span><span>Lymphus FM</span></div>
+      <div class="equalizer" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="side-track-row">
+        <div class="side-track-info">
+          <div class="side-track-name" id="sideTrackName">Demo Track 1</div>
+          <div class="side-track-label">Слушают вместе</div>
+        </div>
+        <button class="side-play" id="sidePlayBtn" type="button" title="Воспроизвести">▶</button>
+      </div>
+      <div class="together-row">
+        <div class="together-avatars"><span class="together-avatar">И</span><span class="together-avatar">М</span><span class="together-avatar">Д</span></div>
+        <span>Иван, Мария и Дима слушают сейчас</span>
+      </div>
+      <audio id="sideAudio"></audio>
+    </div>
     <div class="profile-card" id="rightProfileCard">
       <div class="avatar" id="rightAvatar">Я</div>
       <h3>
@@ -2063,6 +2103,27 @@
         el.querySelectorAll('.track-item').forEach(x => x.classList.remove('active'));
         item.classList.add('active');
       };
+    });
+  }
+  const sideAudio = document.getElementById('sideAudio');
+  const sidePlayBtn = document.getElementById('sidePlayBtn');
+  const listeningWidget = document.getElementById('listeningWidget');
+  if (sideAudio && sidePlayBtn && listeningWidget) {
+    sideAudio.src = state.tracks[0]?.url || '';
+    sidePlayBtn.onclick = () => {
+      if (sideAudio.paused) {
+        sideAudio.play().catch(() => {});
+      } else {
+        sideAudio.pause();
+      }
+    };
+    sideAudio.addEventListener('play', () => {
+      listeningWidget.classList.add('playing');
+      sidePlayBtn.textContent = '❚❚';
+    });
+    sideAudio.addEventListener('pause', () => {
+      listeningWidget.classList.remove('playing');
+      sidePlayBtn.textContent = '▶';
     });
   }
   document.getElementById('addTrackBtn').onclick = () => {
