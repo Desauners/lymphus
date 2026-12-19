@@ -722,14 +722,34 @@
     left: auto;
     right: auto;
     top: auto;
-    margin: 12px 14px 0;
+    width: 42px;
+    height: 42px;
+    margin: 12px auto 0;
   }
   .sidebar .gear-menu {
-    left: calc(100% + 10px);
+    left: 50%;
     right: auto;
-    top: auto;
-    bottom: 0;
-    align-items: flex-start;
+    top: calc(100% + 10px);
+    bottom: auto;
+    align-items: stretch;
+    width: 215px;
+    transform: translate(-50%, -12px) scaleY(.94);
+    transform-origin: top center;
+  }
+  .sidebar .gear-menu.open,
+  .sidebar .profile-settings.open .gear-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scaleY(1);
+    pointer-events: auto;
+  }
+  .sidebar .gear-menu-item,
+  .sidebar .site-switch-row {
+    width: 100%;
+  }
+  .sidebar .gear-menu-item {
+    background: rgba(25,9,13,.96);
+    text-align: left;
   }
   .profile-settings {
     position: absolute;
@@ -783,6 +803,16 @@
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
+  }
+  .sidebar .profile-settings:hover .gear-menu,
+  .sidebar .profile-settings:focus-within .gear-menu,
+  .sidebar .profile-settings.open .gear-menu {
+    left: 50%;
+    right: auto;
+    top: calc(100% + 10px);
+    bottom: auto;
+    align-items: stretch;
+    transform: translate(-50%, 0) scaleY(1);
   }
   .gear-menu-item {
     padding: 6px 9px;
@@ -1223,7 +1253,7 @@
       <button class="gear-menu-item" id="exportBackupMenuBtn">💾 Сохранить резервную копию</button>
       <button class="gear-menu-item" id="importBackupMenuBtn">📂 Загрузить из файла</button>
     </div>
-    <button class="gear-btn" title="Настройки профиля">
+    <button class="gear-btn" type="button" title="Настройки профиля">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -1304,6 +1334,19 @@
   const sidebarSettings = document.querySelector('.profile-settings');
   const sidebarPanel = document.querySelector('.sidebar');
   if (sidebarSettings && sidebarPanel) sidebarPanel.appendChild(sidebarSettings);
+  const sidebarGearBtn = sidebarSettings?.querySelector('.gear-btn');
+  const sidebarGearMenu = sidebarSettings?.querySelector('.gear-menu');
+  sidebarGearBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    sidebarSettings.classList.toggle('open');
+    sidebarGearMenu?.classList.toggle('open', sidebarSettings.classList.contains('open'));
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.profile-settings')) {
+      sidebarSettings?.classList.remove('open');
+      sidebarGearMenu?.classList.remove('open');
+    }
+  });
 
   const VERIFIED_BADGE_HTML = `
     <span class="verified-badge">
